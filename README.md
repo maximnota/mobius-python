@@ -66,7 +66,7 @@ The engine's `run` takes a Rust closure and holds the engine mutably for the who
 Colours are red, green, blue, alpha from 0 to 1. To use 0-255 numbers or hex codes instead:
 
 ```python
-engine.background_color = wrath.rgb(40, 60, 90)[:3]
+engine.set_background_color(wrath.rgb(40, 60, 90)[:3])
 cube.color = wrath.rgb(255, 128, 0)
 cube.color = wrath.hex("#ff8000")
 ```

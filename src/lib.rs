@@ -891,6 +891,32 @@ impl RenderSettings {
     }
 }
 
+/// "#ff8000", "ff8000cc" or "#f80" as a 0-1 colour.
+fn parse_hex(code: &str) -> Option<Vec4> {
+    let code = code.trim().trim_start_matches('#');
+    let digits: Vec<u8> = code.chars().map(|c| c.to_digit(16).map(|d| d as u8)).collect::<Option<_>>()?;
+    let bytes: Vec<u8> = match digits.len() {
+        3 | 4 => digits.iter().map(|d| d * 17).collect(),
+        6 | 8 => digits.chunks(2).map(|p| p[0] * 16 + p[1]).collect(),
+        _ => return None,
+    };
+    Some(Vec4::new(bytes[0] as f32, bytes[1] as f32, bytes[2] as f32, *bytes.get(3).unwrap_or(&255) as f32) / 255.0)
+}
+
+/// A colour from 0-255 numbers, for anywhere a colour is taken: `wrath.rgb(255, 128, 0)`.
+#[pyfunction]
+#[pyo3(signature = (r, g, b, a = 255.0))]
+fn rgb(r: f32, g: f32, b: f32, a: f32) -> (f32, f32, f32, f32) {
+    (r / 255.0, g / 255.0, b / 255.0, a / 255.0)
+}
+
+/// A colour from a hex code: `wrath.hex("#ff8000")`.
+#[pyfunction]
+fn hex(code: &str) -> PyResult<(f32, f32, f32, f32)> {
+    let c = parse_hex(code).ok_or_else(|| pyo3::exceptions::PyValueError::new_err(format!("{code:?} isn't a colour code; use one like \"#ff8000\"")))?;
+    Ok((c.x, c.y, c.z, c.w))
+}
+
 #[pymodule]
 fn wrath(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<Engine>()?;
@@ -901,5 +927,7 @@ fn wrath(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<Texture>()?;
     m.add_class::<Font>()?;
     m.add_class::<Sound>()?;
+    m.add_function(wrap_pyfunction!(rgb, m)?)?;
+    m.add_function(wrap_pyfunction!(hex, m)?)?;
     Ok(())
 }

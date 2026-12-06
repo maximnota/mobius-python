@@ -60,3 +60,13 @@ Not bound yet: particles, custom shaders, and embedding sounds/textures from byt
 ## How `run` works
 
 The engine's `run` takes a Rust closure and holds the engine mutably for the whole loop. The bindings pass Python the `&mut Engine` each frame's closure receives, so the `Engine` object and every handle keep working inside `update`. Calling `run` again from inside `update` raises an error.
+
+## Colours
+
+Colours are red, green, blue, alpha from 0 to 1. To use 0-255 numbers or hex codes instead:
+
+```python
+engine.background_color = wrath.rgb(40, 60, 90)[:3]
+cube.color = wrath.rgb(255, 128, 0)
+cube.color = wrath.hex("#ff8000")
+```

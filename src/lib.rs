@@ -1,8 +1,8 @@
-//! Python bindings for the Wrath game engine.
+//! Python bindings for the Mobius game engine.
 //!
 //! ```python
-//! import wrath
-//! engine = wrath.Engine("Hello", 1280, 720)
+//! import mobius
+//! engine = mobius.Engine("Hello", 1280, 720)
 //! cube = engine.add_object("cube")
 //! engine.run(lambda dt: cube.rotate((0, 1, 0), 90 * dt))
 //! ```
@@ -17,7 +17,7 @@ use std::ptr::NonNull;
 use glam::{EulerRot, Quat, Vec3, Vec4};
 use pyo3::exceptions::{PyAttributeError, PyRuntimeError, PyValueError};
 use pyo3::prelude::*;
-use wrath_game_engine as w;
+use mobius_game_engine as w;
 
 type V2 = (f32, f32);
 type V3 = (f32, f32, f32);
@@ -40,7 +40,7 @@ fn value(e: String) -> PyErr {
 /// `run(update)` calls `update(dt)` every frame. While it runs, the engine is reached through
 /// `frame` (the `&mut Engine` that `run` hands its closure) instead of `owned`, so Python can
 /// keep using this object and its handles inside the callback.
-#[pyclass(unsendable, module = "wrath")]
+#[pyclass(unsendable, module = "mobius")]
 struct Engine {
     owned: NonNull<w::Engine>,
     frame: *mut w::Engine,
@@ -73,7 +73,7 @@ fn with_engine<R>(engine: &Py<Engine>, py: Python<'_>, f: impl FnOnce(&mut w::En
 #[pymethods]
 impl Engine {
     #[new]
-    #[pyo3(signature = (title = "Wrath", width = 1280, height = 720, ambient_color = (0.2, 0.2, 0.2, 1.0)))]
+    #[pyo3(signature = (title = "Mobius", width = 1280, height = 720, ambient_color = (0.2, 0.2, 0.2, 1.0)))]
     fn new(title: &str, width: i32, height: i32, ambient_color: V4) -> PyResult<Self> {
         let engine = w::Engine::new(title, width, height, ambient_color.into()).map_err(runtime)?;
         Ok(Self {
@@ -371,7 +371,7 @@ impl Engine {
 // Plain handles
 // ---------------------------------------------------------------------------------------------
 
-#[pyclass(frozen, from_py_object, module = "wrath")]
+#[pyclass(frozen, from_py_object, module = "mobius")]
 #[derive(Clone)]
 struct Texture {
     id: w::TextureId,
@@ -380,20 +380,20 @@ struct Texture {
 #[pymethods]
 impl Texture {
     fn __repr__(&self) -> String {
-        format!("<wrath.{:?}>", self.id)
+        format!("<mobius.{:?}>", self.id)
     }
     fn __eq__(&self, other: &Self) -> bool {
         self.id == other.id
     }
 }
 
-#[pyclass(frozen, from_py_object, module = "wrath")]
+#[pyclass(frozen, from_py_object, module = "mobius")]
 #[derive(Clone)]
 struct Font {
     id: w::FontId,
 }
 
-#[pyclass(frozen, from_py_object, module = "wrath")]
+#[pyclass(frozen, from_py_object, module = "mobius")]
 #[derive(Clone)]
 struct Sound {
     id: w::SoundId,
@@ -404,7 +404,7 @@ struct Sound {
 // ---------------------------------------------------------------------------------------------
 
 /// Something in the scene: a shape or a light. Its properties change the engine directly.
-#[pyclass(unsendable, module = "wrath")]
+#[pyclass(unsendable, module = "mobius")]
 struct Object {
     engine: Py<Engine>,
     id: w::ObjectId,
@@ -419,7 +419,7 @@ impl Object {
 #[pymethods]
 impl Object {
     fn __repr__(&self) -> String {
-        format!("<wrath.{:?}>", self.id)
+        format!("<mobius.{:?}>", self.id)
     }
 
     #[getter]
@@ -658,7 +658,7 @@ impl Object {
 // Text
 // ---------------------------------------------------------------------------------------------
 
-#[pyclass(unsendable, module = "wrath")]
+#[pyclass(unsendable, module = "mobius")]
 struct Text {
     engine: Py<Engine>,
     id: w::TextId,
@@ -743,7 +743,7 @@ impl Text {
 // Camera
 // ---------------------------------------------------------------------------------------------
 
-#[pyclass(unsendable, module = "wrath")]
+#[pyclass(unsendable, module = "mobius")]
 struct Camera {
     engine: Py<Engine>,
 }
@@ -851,7 +851,7 @@ impl Camera {
 // ---------------------------------------------------------------------------------------------
 
 /// The renderer's switches: `engine.render.bloom = True`, `engine.render.exposure = 1.5`...
-#[pyclass(unsendable, module = "wrath")]
+#[pyclass(unsendable, module = "mobius")]
 struct RenderSettings {
     engine: Py<Engine>,
 }
@@ -903,14 +903,14 @@ fn parse_hex(code: &str) -> Option<Vec4> {
     Some(Vec4::new(bytes[0] as f32, bytes[1] as f32, bytes[2] as f32, *bytes.get(3).unwrap_or(&255) as f32) / 255.0)
 }
 
-/// A colour from 0-255 numbers, for anywhere a colour is taken: `wrath.rgb(255, 128, 0)`.
+/// A colour from 0-255 numbers, for anywhere a colour is taken: `mobius.rgb(255, 128, 0)`.
 #[pyfunction]
 #[pyo3(signature = (r, g, b, a = 255.0))]
 fn rgb(r: f32, g: f32, b: f32, a: f32) -> (f32, f32, f32, f32) {
     (r / 255.0, g / 255.0, b / 255.0, a / 255.0)
 }
 
-/// A colour from a hex code: `wrath.hex("#ff8000")`.
+/// A colour from a hex code: `mobius.hex("#ff8000")`.
 #[pyfunction]
 fn hex(code: &str) -> PyResult<(f32, f32, f32, f32)> {
     let c = parse_hex(code).ok_or_else(|| pyo3::exceptions::PyValueError::new_err(format!("{code:?} isn't a colour code; use one like \"#ff8000\"")))?;
@@ -918,7 +918,7 @@ fn hex(code: &str) -> PyResult<(f32, f32, f32, f32)> {
 }
 
 #[pymodule]
-fn wrath(m: &Bound<'_, PyModule>) -> PyResult<()> {
+fn mobius(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<Engine>()?;
     m.add_class::<Object>()?;
     m.add_class::<Text>()?;

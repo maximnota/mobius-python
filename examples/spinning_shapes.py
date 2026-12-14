@@ -4,11 +4,11 @@ Run from this folder after `maturin develop --release`:
     python examples/spinning_shapes.py
 """
 import math
-import wrath
+import mobius
 
 #hi
 
-engine = wrath.Engine("Wrath from Python", 1280, 720, ambient_color=(0.15, 0.15, 0.2, 1.0))
+engine = mobius.Engine("Mobius from Python", 1280, 720, ambient_color=(0.15, 0.15, 0.2, 1.0))
 engine.render.hdr = True
 engine.render.gamma_correction = True
 engine.render.bloom = True

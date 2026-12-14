@@ -1,18 +1,18 @@
-# wrath (Python)
+# mobius (Python)
 
-Python bindings for the [Wrath game engine](https://github.com/maximnota/wrath-game-engine), built with [PyO3](https://pyo3.rs) and [maturin](https://www.maturin.rs).
+Python bindings for the [Mobius game engine](https://github.com/maximnota/mobius-game-engine), built with [PyO3](https://pyo3.rs) and [maturin](https://www.maturin.rs).
 
 ```python
-import wrath
+import mobius
 
-engine = wrath.Engine("Hello", 1280, 720)
+engine = mobius.Engine("Hello", 1280, 720)
 cube = engine.add_object("cube")
 engine.run(lambda dt: cube.rotate((0, 1, 0), 90 * dt))
 ```
 
 ## Building
 
-The engine comes straight from its GitHub repo (`Cargo.lock` pins the commit; `cargo update -p wrath-game-engine` moves to the latest). Like the engine, the build needs CMake (SDL2 is compiled in statically).
+The engine comes straight from its GitHub repo (`Cargo.lock` pins the commit; `cargo update -p mobius-game-engine` moves to the latest). Like the engine, the build needs CMake (SDL2 is compiled in statically).
 
 ```bash
 uv venv && source .venv/bin/activate
@@ -66,7 +66,7 @@ The engine's `run` takes a Rust closure and holds the engine mutably for the who
 Colours are red, green, blue, alpha from 0 to 1. To use 0-255 numbers or hex codes instead:
 
 ```python
-engine.set_background_color(wrath.rgb(40, 60, 90)[:3])
-cube.color = wrath.rgb(255, 128, 0)
-cube.color = wrath.hex("#ff8000")
+engine.set_background_color(mobius.rgb(40, 60, 90)[:3])
+cube.color = mobius.rgb(255, 128, 0)
+cube.color = mobius.hex("#ff8000")
 ```
